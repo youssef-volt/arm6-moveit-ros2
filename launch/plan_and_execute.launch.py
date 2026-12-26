@@ -53,12 +53,14 @@ def generate_launch_description():
             "planning_plugin": "ompl_interface/OMPLPlanner",
             # a list, not a space-joined string: Jazzy's move_group declares this as a string array and
             # threw "expected [string_array] got [string]" on the joined form
+            # the names Jazzy actually declares; the older list (default_planner_request_adapters/...)
+            # is what move_group refused with "does not exist. Declared types are ..."
             "request_adapters": [
-                "default_planner_request_adapters/AddTimeOptimalParameterization",
-                "default_planner_request_adapters/FixWorkspaceBounds",
-                "default_planner_request_adapters/FixStartStateBounds",
-                "default_planner_request_adapters/FixStartStateCollision",
-                "default_planner_request_adapters/FixStartStatePathConstraints",
+                "default_planning_request_adapters/ValidateWorkspaceBounds",
+                "default_planning_request_adapters/CheckStartStateBounds",
+                "default_planning_request_adapters/CheckStartStateCollision",
+                "default_planning_request_adapters/CheckForStackedConstraints",
+                "default_planning_request_adapters/ResolveConstraintFrames",
             ],
             "start_state_max_bounds_error": 0.1,
         },
