@@ -7,8 +7,10 @@
 #include <chrono>
 #include <memory>
 #include <string>
+#include <thread>
 
-#include <moveit/move_group_interface/move_group_interface.h>
+#include <moveit/move_group_interface/move_group_interface.hpp>
+#include <rclcpp/executors/single_threaded_executor.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <std_msgs/msg/string.hpp>
 
@@ -42,6 +44,23 @@ int main(int argc, char ** argv)
 
   auto publisher = node->create_publisher<std_msgs::msg::String>("~/result", rclcpp::QoS(1).transient_local());
 
+  // the node has to be spun for the current-state monitor to see joint_states at all: without this the
+  // first thing the node reported was "no current state: the joint state broadcaster is not publishing",
+  // which was true of the node and not of the broadcaster
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(node);
+  std::thread spinner([&executor]() {executor.spin();});
+  // every exit from here on stops the spinner before shutting down: a joinable thread that is destroyed
+  // without a join terminates the process, which would turn a clean failure into a crash
+  const auto finish = [&executor, &spinner](int code) {
+      executor.cancel();
+      if (spinner.joinable()) {
+        spinner.join();
+      }
+      rclcpp::shutdown();
+      return code;
+    };
+
   moveit::planning_interface::MoveGroupInterface move_group(node, group);
   move_group.setPlanningTime(planning_time);
   move_group.setMaxVelocityScalingFactor(0.4);
@@ -52,13 +71,11 @@ int main(int argc, char ** argv)
   moveit::core::RobotStatePtr current = move_group.getCurrentState(10.0);
   if (!current) {
     RCLCPP_ERROR(node->get_logger(), "no current state: the joint state broadcaster is not publishing");
-    rclcpp::shutdown();
-    return 1;
+    return finish(1);
   }
   if (!move_group.setNamedTarget("ready")) {
     RCLCPP_ERROR(node->get_logger(), "the group has no named state called ready");
-    rclcpp::shutdown();
-    return 1;
+    return finish(1);
   }
   move_group.move();  // start from ready, so the run is the same every time
 
@@ -79,16 +96,14 @@ int main(int argc, char ** argv)
   const auto planned = move_group.plan(plan);
   if (planned != moveit::core::MoveItErrorCode::SUCCESS) {
     RCLCPP_ERROR(node->get_logger(), "planning failed with code %d", planned.val);
-    rclcpp::shutdown();
-    return 1;
+    return finish(1);
   }
   const std::size_t points = plan.trajectory.joint_trajectory.points.size();
 
   const auto executed = move_group.execute(plan);
   if (executed != moveit::core::MoveItErrorCode::SUCCESS) {
     RCLCPP_ERROR(node->get_logger(), "execution failed with code %d", executed.val);
-    rclcpp::shutdown();
-    return 1;
+    return finish(1);
   }
 
   // where the joints actually are, through the model that does not depend on the planner
@@ -125,6 +140,5 @@ int main(int argc, char ** argv)
     RCLCPP_ERROR(node->get_logger(), "the arm did not reach the pose: outside %.1f mm or %.1f deg",
                  tolerance_mm, tolerance_deg);
   }
-  rclcpp::shutdown();
-  return within ? 0 : 2;
+  return finish(within ? 0 : 2);
 }
