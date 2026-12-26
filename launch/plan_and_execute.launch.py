@@ -33,10 +33,12 @@ def generate_launch_description():
     with open(srdf_file, "r") as handle:
         semantic = handle.read()
 
-    kinematics = load_yaml(os.path.join(share, "config", "kinematics.yaml"))
-    joint_limits = load_yaml(os.path.join(share, "config", "joint_limits.yaml"))
-    controllers = load_yaml(os.path.join(share, "config", "ros2_controllers.yaml"))
-    moveit_controllers = load_yaml(os.path.join(share, "config", "moveit_controllers.yaml"))
+    kinematics_file = os.path.join(share, "config", "kinematics.yaml")
+    joint_limits_file = os.path.join(share, "config", "joint_limits.yaml")
+    controllers_file = os.path.join(share, "config", "ros2_controllers.yaml")
+    moveit_controllers_file = os.path.join(share, "config", "moveit_controllers.yaml")
+    kinematics = load_yaml(kinematics_file)
+    joint_limits = load_yaml(joint_limits_file)
 
     planning = {
         "default_planning_pipeline": "ompl",
@@ -54,13 +56,18 @@ def generate_launch_description():
         },
     }
 
+    # the kinematics file is keyed by group name, so it goes under robot_description_kinematics;
+    # passing it bare set a parameter called "arm" at the root and move_group said so: "No kinematics
+    # plugins defined. Fill and load kinematics.yaml!"
     moveit_parameters = [{"robot_description": robot_description},
                          {"robot_description_semantic": semantic},
-                         kinematics, {"robot_description_planning": joint_limits},
-                         moveit_controllers, planning]
+                         {"robot_description_kinematics": kinematics},
+                         {"robot_description_planning": joint_limits},
+                         moveit_controllers_file, planning]
     demo_parameters = [{"robot_description": robot_description},
                        {"robot_description_semantic": semantic},
-                       kinematics, {"group": "arm", "target_offset_x": 0.05,
+                       {"robot_description_kinematics": kinematics},
+                       {"group": "arm", "target_offset_x": 0.05,
                                     "target_offset_z": -0.03, "planning_time": 5.0,
                                     "tolerance_mm": 5.0, "tolerance_deg": 2.0}]
 
@@ -70,7 +77,7 @@ def generate_launch_description():
 
     control = Node(
         package="controller_manager", executable="ros2_control_node", output="screen",
-        parameters=[{"robot_description": robot_description}, controllers])
+        parameters=[{"robot_description": robot_description}, controllers_file])
 
     spawn_jsb = Node(
         package="controller_manager", executable="spawner", output="screen",
