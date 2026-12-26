@@ -82,7 +82,7 @@ int main(int argc, char ** argv)
     rclcpp::shutdown();
     return 1;
   }
-  const std::size_t points = plan.trajectory_.joint_trajectory.points.size();
+  const std::size_t points = plan.trajectory.joint_trajectory.points.size();
 
   const auto executed = move_group.execute(plan);
   if (executed != moveit::core::MoveItErrorCode::SUCCESS) {
