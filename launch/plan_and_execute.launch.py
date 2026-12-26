@@ -48,13 +48,15 @@ def generate_launch_description():
         "planning_pipelines": ["ompl"],
         "ompl": {
             "planning_plugin": "ompl_interface/OMPLPlanner",
-            "request_adapters": " ".join([
+            # a list, not a space-joined string: Jazzy's move_group declares this as a string array and
+            # threw "expected [string_array] got [string]" on the joined form
+            "request_adapters": [
                 "default_planner_request_adapters/AddTimeOptimalParameterization",
                 "default_planner_request_adapters/FixWorkspaceBounds",
                 "default_planner_request_adapters/FixStartStateBounds",
                 "default_planner_request_adapters/FixStartStateCollision",
                 "default_planner_request_adapters/FixStartStatePathConstraints",
-            ]),
+            ],
             "start_state_max_bounds_error": 0.1,
         },
     }
