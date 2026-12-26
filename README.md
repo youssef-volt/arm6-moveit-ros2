@@ -47,6 +47,25 @@ The `RESULT` line carries the position error in millimetres, the orientation err
 many points the executed trajectory had. The node exits non-zero if the arm does not reach the pose
 inside five millimetres and two degrees, and the launch test fails with it.
 
+## What the run measured
+
+One plan and execute on the CI runner (`ros:jazzy-ros-base`), from the `ready` state to a pose 50 mm
+further out in x and 30 mm lower in z, at commit `9f38800`:
+
+| | |
+| --- | --- |
+| position error | 0.091 mm |
+| orientation error | 0.052 deg |
+| trajectory points | 15 |
+| gtest | 6 of 6 |
+| launch test | passed |
+
+The error is where the tool frame actually ended up, measured through `include/arm6_moveit/fk.hpp`,
+against the pose that was asked for. It is small because the plant is a mock system that holds every
+setpoint exactly: the number says the chain from a pose target through OMPL, the time parameterisation,
+the trajectory controller and the joint interfaces lands where it was told to, and it says nothing about
+a real arm.
+
 ## Why the mock system, and what that costs
 
 `mock_components/GenericSystem` takes a position command and reports it as the joint position, with no
