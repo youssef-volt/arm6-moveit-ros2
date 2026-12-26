@@ -39,6 +39,9 @@ def generate_launch_description():
     moveit_controllers_file = os.path.join(share, "config", "moveit_controllers.yaml")
     kinematics = load_yaml(kinematics_file)
     joint_limits = load_yaml(joint_limits_file)
+    # move_group's controller description is a plain parameter tree, not a node-scoped YAML file: as a
+    # file rcl refused it with "Cannot have a value before ros__parameters", so it goes in as a dict
+    moveit_controllers = load_yaml(moveit_controllers_file)
 
     planning = {
         "default_planning_pipeline": "ompl",
@@ -63,7 +66,7 @@ def generate_launch_description():
                          {"robot_description_semantic": semantic},
                          {"robot_description_kinematics": kinematics},
                          {"robot_description_planning": joint_limits},
-                         moveit_controllers_file, planning]
+                         moveit_controllers, planning]
     demo_parameters = [{"robot_description": robot_description},
                        {"robot_description_semantic": semantic},
                        {"robot_description_kinematics": kinematics},
