@@ -47,6 +47,9 @@ def generate_launch_description():
         "default_planning_pipeline": "ompl",
         "planning_pipelines": ["ompl"],
         "ompl": {
+            # Jazzy's move_group reads planning_plugins (an array); the singular planning_plugin is
+            # what the older examples carry and it is kept so the file says both
+            "planning_plugins": ["ompl_interface/OMPLPlanner"],
             "planning_plugin": "ompl_interface/OMPLPlanner",
             # a list, not a space-joined string: Jazzy's move_group declares this as a string array and
             # threw "expected [string_array] got [string]" on the joined form
