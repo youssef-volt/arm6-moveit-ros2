@@ -78,6 +78,11 @@ int main(int argc, char ** argv)
     return finish(1);
   }
   move_group.move();  // start from ready, so the run is the same every time
+  // the mock system arrives instantly but the controller still has a trajectory to finish; planning
+  // against a state that is a moment out of date is what made execution fail with -4,
+  // MOTION_PLAN_INVALIDATED_BY_ENVIRONMENT_CHANGE
+  std::this_thread::sleep_for(std::chrono::milliseconds(500));
+  move_group.setStartStateToCurrentState();
 
   // the pose to ask for: where the tool is at "ready", moved by the offsets, same orientation
   const std::array<double, 6> ready_q = {0.4, -0.6, 0.9, 0.2, 0.5, -0.3};
