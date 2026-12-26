@@ -1,0 +1,213 @@
+<?xml version="1.0"?>
+<!-- Six revolute joints, a spherical wrist and a tool flange. The geometry here is the geometry in
+     include/arm6_moveit/fk.hpp, joint for joint and origin for origin: a test holds two poses to
+     closed-form values and the README says that is what is checked. Inertias are boxes and cylinders
+     with the mass they say, valid by the rigid-body triangle inequality, and nothing here has been
+     measured on a real arm. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="arm6">
+
+  <xacro:property name="base_height" value="0.10"/>
+  <xacro:property name="shoulder_offset" value="0.05"/>
+  <xacro:property name="shoulder_height" value="0.15"/>
+  <xacro:property name="upper_arm" value="0.30"/>
+  <xacro:property name="forearm" value="0.25"/>
+  <xacro:property name="wrist_1" value="0.06"/>
+  <xacro:property name="wrist_2" value="0.06"/>
+  <xacro:property name="tool" value="0.04"/>
+
+  <xacro:macro name="rod_inertia" params="mass length radius">
+    <!-- a cylinder about its own z, in the frame the link is drawn in -->
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia ixx="${mass * (3 * radius * radius + length * length) / 12}"
+               iyy="${mass * (3 * radius * radius + length * length) / 12}"
+               izz="${mass * radius * radius / 2}"
+               ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </xacro:macro>
+
+  <link name="base_link">
+    <visual>
+      <geometry><cylinder radius="0.06" length="${base_height}"/></geometry>
+      <origin xyz="0 0 ${base_height / 2}"/>
+      <material name="grey"><color rgba="0.6 0.6 0.6 1"/></material>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.06" length="${base_height}"/></geometry>
+      <origin xyz="0 0 ${base_height / 2}"/>
+    </collision>
+    <xacro:rod_inertia mass="2.0" length="${base_height}" radius="0.06"/>
+  </link>
+
+  <link name="link1">
+    <visual>
+      <geometry><cylinder radius="0.045" length="${shoulder_height}"/></geometry>
+      <origin xyz="0 0 ${shoulder_height / 2}"/>
+      <material name="blue"><color rgba="0.2 0.3 0.7 1"/></material>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.045" length="${shoulder_height}"/></geometry>
+      <origin xyz="0 0 ${shoulder_height / 2}"/>
+    </collision>
+    <xacro:rod_inertia mass="1.2" length="${shoulder_height}" radius="0.045"/>
+  </link>
+
+  <link name="link2">
+    <visual>
+      <geometry><cylinder radius="0.035" length="${upper_arm}"/></geometry>
+      <origin xyz="0 0 ${upper_arm / 2}"/>
+      <material name="blue"><color rgba="0.2 0.3 0.7 1"/></material>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.035" length="${upper_arm}"/></geometry>
+      <origin xyz="0 0 ${upper_arm / 2}"/>
+    </collision>
+    <xacro:rod_inertia mass="0.9" length="${upper_arm}" radius="0.035"/>
+  </link>
+
+  <link name="link3">
+    <visual>
+      <geometry><cylinder radius="0.030" length="${forearm}"/></geometry>
+      <origin xyz="0 0 ${forearm / 2}"/>
+      <material name="grey"><color rgba="0.6 0.6 0.6 1"/></material>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.030" length="${forearm}"/></geometry>
+      <origin xyz="0 0 ${forearm / 2}"/>
+    </collision>
+    <xacro:rod_inertia mass="0.7" length="${forearm}" radius="0.030"/>
+  </link>
+
+  <link name="link4">
+    <visual>
+      <geometry><sphere radius="0.030"/></geometry>
+      <material name="grey"><color rgba="0.6 0.6 0.6 1"/></material>
+    </visual>
+    <collision><geometry><sphere radius="0.030"/></geometry></collision>
+    <inertial>
+      <mass value="0.25"/>
+      <inertia ixx="0.00009" iyy="0.00009" izz="0.00009" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <link name="link5">
+    <visual>
+      <geometry><cylinder radius="0.026" length="${wrist_2}"/></geometry>
+      <origin xyz="0 0 ${wrist_2 / 2}"/>
+      <material name="grey"><color rgba="0.6 0.6 0.6 1"/></material>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.026" length="${wrist_2}"/></geometry>
+      <origin xyz="0 0 ${wrist_2 / 2}"/>
+    </collision>
+    <xacro:rod_inertia mass="0.15" length="${wrist_2}" radius="0.026"/>
+  </link>
+
+  <link name="link6">
+    <visual>
+      <geometry><cylinder radius="0.022" length="${tool}"/></geometry>
+      <origin xyz="0 0 ${tool / 2}"/>
+      <material name="green"><color rgba="0.2 0.6 0.3 1"/></material>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.022" length="${tool}"/></geometry>
+      <origin xyz="0 0 ${tool / 2}"/>
+    </collision>
+    <xacro:rod_inertia mass="0.10" length="${tool}" radius="0.022"/>
+  </link>
+
+  <link name="tool0"/>
+
+  <joint name="joint1" type="revolute">
+    <parent link="base_link"/>
+    <child link="link1"/>
+    <origin xyz="0 0 ${base_height}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="80" velocity="2.0"/>
+  </joint>
+
+  <joint name="joint2" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="${shoulder_offset} 0 ${shoulder_height}" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.6" upper="2.6" effort="80" velocity="2.0"/>
+  </joint>
+
+  <joint name="joint3" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="0 0 ${upper_arm}" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.8" upper="2.8" effort="50" velocity="2.5"/>
+  </joint>
+
+  <joint name="joint4" type="revolute">
+    <parent link="link3"/>
+    <child link="link4"/>
+    <origin xyz="0 0 ${forearm}" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-3.1416" upper="3.1416" effort="20" velocity="3.0"/>
+  </joint>
+
+  <joint name="joint5" type="revolute">
+    <parent link="link4"/>
+    <child link="link5"/>
+    <origin xyz="0 0 ${wrist_1}" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.2" upper="2.2" effort="12" velocity="3.5"/>
+  </joint>
+
+  <joint name="joint6" type="revolute">
+    <parent link="link5"/>
+    <child link="link6"/>
+    <origin xyz="0 0 ${wrist_2}" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-3.1416" upper="3.1416" effort="6" velocity="4.0"/>
+  </joint>
+
+  <joint name="tool_joint" type="fixed">
+    <parent link="link6"/>
+    <child link="tool0"/>
+    <origin xyz="0 0 ${tool}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- The mock system: six position-controlled joints that hold whatever they are told and report it
+       back. Nothing here simulates a mass, a gearbox or a controller. -->
+  <ros2_control name="Arm6System" type="system">
+    <hardware>
+      <plugin>mock_components/GenericSystem</plugin>
+      <param name="calculate_dynamics">false</param>
+    </hardware>
+    <joint name="joint1">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint2">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint3">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint4">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint5">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint6">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+</robot>
