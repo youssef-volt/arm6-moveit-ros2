@@ -54,21 +54,23 @@ def generate_launch_description():
         },
     }
 
-    moveit_parameters = [robot_description, {"robot_description_semantic": semantic},
+    moveit_parameters = [{"robot_description": robot_description},
+                         {"robot_description_semantic": semantic},
                          kinematics, {"robot_description_planning": joint_limits},
                          moveit_controllers, planning]
-    demo_parameters = [robot_description, {"robot_description_semantic": semantic},
+    demo_parameters = [{"robot_description": robot_description},
+                       {"robot_description_semantic": semantic},
                        kinematics, {"group": "arm", "target_offset_x": 0.05,
                                     "target_offset_z": -0.03, "planning_time": 5.0,
                                     "tolerance_mm": 5.0, "tolerance_deg": 2.0}]
 
     robot_state_publisher = Node(
         package="robot_state_publisher", executable="robot_state_publisher",
-        output="screen", parameters=[robot_description])
+        output="screen", parameters=[{"robot_description": robot_description}])
 
     control = Node(
         package="controller_manager", executable="ros2_control_node", output="screen",
-        parameters=[robot_description, controllers])
+        parameters=[{"robot_description": robot_description}, controllers])
 
     spawn_jsb = Node(
         package="controller_manager", executable="spawner", output="screen",
