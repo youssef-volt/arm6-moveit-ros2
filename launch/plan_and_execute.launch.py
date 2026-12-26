@@ -62,6 +62,11 @@ def generate_launch_description():
                 "default_planning_request_adapters/CheckForStackedConstraints",
                 "default_planning_request_adapters/ResolveConstraintFrames",
             ],
+            # without this the plan comes back with every point stamped 0.0 and the trajectory
+            # controller refuses it: "Time between points 0 and 1 is not strictly increasing"
+            "response_adapters": [
+                "default_planning_response_adapters/AddTimeOptimalParameterization",
+            ],
             "start_state_max_bounds_error": 0.1,
         },
     }
