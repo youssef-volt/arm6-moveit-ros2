@@ -36,9 +36,11 @@ if(BUILD_TESTING)
   target_link_libraries(test_fk arm6_fk)
 
   find_package(launch_testing_ament_cmake REQUIRED)
+  # no APPEND_ENV here: the runner already sets RCUTILS_LOGGING_BUFFERED_STREAM, and appending it
+  # again produced the value ":1" twice, which broke rcutils' logging initialisation and took the
+  # demo node down with "rcl node's context is invalid" before it ever planned anything
   add_launch_test(test/test_plan_and_execute.py
-    TIMEOUT 180
-    APPEND_ENV "RCUTILS_LOGGING_BUFFERED_STREAM=1")
+    TIMEOUT 180)
 endif()
 
 ament_package()
