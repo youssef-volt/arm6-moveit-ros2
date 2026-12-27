@@ -60,6 +60,11 @@ further out in x and 30 mm lower in z, at commit `9f38800`:
 | gtest | 6 of 6 |
 | launch test | passed |
 
+A second run of the same code, at `c84bc31`, printed 0.087 mm and 0.053 deg with the same 15 points.
+The last printed digit moves between runs, so read the table as one run's numbers rather than a
+constant. What the check enforces is the bound: five millimetres and two degrees, which both runs
+clear by two orders of magnitude.
+
 The error is where the tool frame actually ended up, measured through `include/arm6_moveit/fk.hpp`,
 against the pose that was asked for. It is small because the plant is a mock system that holds every
 setpoint exactly: the number says the chain from a pose target through OMPL, the time parameterisation,
